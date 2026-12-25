@@ -8,6 +8,7 @@ import features.proxy.server.model.ProxyServer
 import features.proxy.server.model.ProxyUrlInsecureKeys
 import features.proxy.server.model.getUrlOrNull
 import features.proxy.server.usecase.ProxyServerImportSource
+import features.proxy.server.usecase.TlsCertificatePinResolver
 import features.proxy.server.usecase.importProxyServersFromText
 import io.ktor.http.Url
 import kotlinx.coroutines.runBlocking
@@ -153,14 +154,74 @@ class PinnedTlsImportTest {
     @Test
     fun subscriptionsCountRejectedLinksOnceAndKeepUsableServers() = runBlocking {
         val source = ProxyServerImportSource.SubscriptionUrl
-        val mixed = importProxyServersFromText("$hy2&pinSHA256=$pin#ok\n$vless\n$vless".encodeBase64(), source)
+        val mixed = importProxyServersFromText(
+            "$hy2&pinSHA256=$pin#ok\n$vless\n$vless".encodeBase64(), source, tlsCertificatePinResolver = null
+        )
         assertEquals(2, mixed.urlCount)
         assertEquals(1, mixed.servers.size)
         assertEquals(1, mixed.skippedInsecureCount)
 
-        val rejected = importProxyServersFromText("$hy2\n$vless&pcs=invalid".encodeBase64(), source)
+        val rejected = importProxyServersFromText(
+            "$hy2\n$vless&pcs=invalid".encodeBase64(), source, tlsCertificatePinResolver = null
+        )
         assertTrue(rejected.servers.isEmpty())
         assertEquals(2, rejected.skippedInsecureCount)
+    }
+
+    @Test
+    fun insecureLinksWithoutPinResolveAndPinTheServerCertificate() = runBlocking {
+        val calls = mutableListOf<Triple<String, Int, String?>>()
+        val resolver = TlsCertificatePinResolver { host, port, sni ->
+            calls += Triple(host, port, sni)
+            pin
+        }
+        val vmessJson = """{"add":"edge.example.com","port":8443,"id":"$id","tls":"tls","sni":"sni.example.com",
+            "net":"ws","path":"/ws","insecure":true}""".trimIndent().replace("\n", "").encodeBase64()
+        val text = listOf(
+            "$vless&insecure=1#vless-auto",
+            "$hy2#hy2-auto",
+            "vmess://$vmessJson#vmess-auto",
+        ).joinToString("\n")
+        val result = importProxyServersFromText(text, ProxyServerImportSource.Clipboard, tlsCertificatePinResolver = resolver)
+        assertEquals(3, result.servers.size)
+        assertEquals(0, result.skippedInsecureCount)
+        assertEquals(3, calls.size)
+        assertTrue(Triple("example.com", 443, "example.com") in calls)
+        assertTrue(Triple("edge.example.com", 8443, "sni.example.com") in calls)
+        for (server in result.servers) {
+            val exported = Url(requireNotNull(server.getUrlOrNull()))
+            assertTrue(ProxyUrlInsecureKeys.none { exported.parameters[it] != null })
+            val pinValue = exported.parameters["pcs"] ?: exported.parameters["pinSHA256"]
+            assertEquals(pin, pinValue)
+            val stream = requireNotNull(server.toXrayOutbound("t").streamSettings)
+            val tls = stream.getValue("tlsSettings").jsonObject
+            assertEquals(pin, tls.getValue("pinnedPeerCertSha256").jsonPrimitive.content)
+            assertFalse("allowInsecure" in tls)
+        }
+    }
+
+    @Test
+    fun pinRecoveryKeepsRejectingExplicitBadPinsAndNonTlsLinks() = runBlocking {
+        var calls = 0
+        val resolver = TlsCertificatePinResolver { _, _, _ -> calls++; pin }
+        val noTls = "vless://$id@example.com:443?security=none&insecure=1"
+        val explicitBadPin = "$vless&pcs=bad"
+        val noAnswer = "trojan://password@example.com:443?security=tls&allowInsecure=1"
+        val result = importProxyServersFromText(
+            listOf(noTls, explicitBadPin).joinToString("\n"),
+            ProxyServerImportSource.Clipboard,
+            tlsCertificatePinResolver = resolver,
+        )
+        assertTrue(result.servers.isEmpty())
+        assertEquals(2, result.skippedInsecureCount)
+        assertEquals(0, calls)
+
+        val timeoutResolver = TlsCertificatePinResolver { _, _, _ -> null }
+        val timedOut = importProxyServersFromText(
+            noAnswer, ProxyServerImportSource.Clipboard, tlsCertificatePinResolver = timeoutResolver
+        )
+        assertTrue(timedOut.servers.isEmpty())
+        assertEquals(1, timedOut.skippedInsecureCount)
     }
 
     private fun assertPinned(link: String, key: String, expected: String = pin) {

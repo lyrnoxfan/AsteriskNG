@@ -10,6 +10,7 @@ import features.proxy.server.model.ProxyServerConstants
 import features.proxy.server.usecase.ProxyServerImportContext
 import features.proxy.server.usecase.ProxyServerImportResult
 import features.proxy.server.usecase.ProxyServerImportSource
+import features.proxy.server.usecase.TlsCertificatePinResolver
 
 internal suspend fun parseProxyServersFromUrls(
     text: String,
@@ -20,8 +21,9 @@ internal suspend fun parseProxyServersFromUrls(
     val candidates = mutableListOf<ProxyUrlImportCandidate>()
     var urlCount = 0
     var skippedInsecureCount = 0
+    var pinResolveAttempts = 0
 
-    fun importCandidate(url: String): Boolean {
+    suspend fun importCandidate(url: String): Boolean {
         // Do not consume HTTPS subscription or web links as proxy nodes.
         if (url.startsWith("https://", ignoreCase = true)) {
             val address = url.substringBefore('#')
@@ -56,6 +58,15 @@ internal suspend fun parseProxyServersFromUrls(
         )
         urlCount += 1
         if (result.exceptionOrNull() is InsecureTlsException) {
+            val resolver = context.tlsCertificatePinResolver
+            if (resolver != null && pinResolveAttempts < MaxInsecurePinResolutions) {
+                pinResolveAttempts += 1
+                val recovered = recoverPinnedProxyServer(url, resolver)
+                if (recovered != null) {
+                    candidates += ProxyUrlImportCandidate(recovered)
+                    return true
+                }
+            }
             // Consume the whole link so embedded URL extraction cannot trim an invalid trailing pin.
             skippedInsecureCount++
             return true
