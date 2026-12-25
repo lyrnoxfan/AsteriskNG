@@ -149,21 +149,21 @@ internal val ProxyUrlInsecureKeys = setOf(
 
 internal class InsecureTlsException : IllegalArgumentException("Insecure links require TLS with a valid SHA-256 certificate pin")
 
-internal fun requirePinnedTls(tls: Boolean, pin: String?) {
+internal fun requirePinnedTls(tls: Boolean, pins: List<String>): String {
+    // Xray still verifies the pin. Never guess between conflicting pins or enable TLS implicitly.
+    val pin = pins.distinct().singleOrNull()
     if (!tls || pin.isNullOrBlank() || !pin.splitToSequence(',').all { it.isSha256Pin() }) {
         throw InsecureTlsException()
     }
+    return pin
 }
 
 internal fun Url.tlsCertificatePin(key: String, tls: Boolean): String? {
     val insecure = ProxyUrlInsecureKeys.any { parameters.getAll(it).orEmpty().any(String::isEnabledFlag) }
     if (!insecure) return parameters[key]
 
-    // Xray still verifies the pin. Never guess between conflicting pins or enable TLS implicitly.
     val pins = parameters.getAll("pcs").orEmpty() + parameters.getAll("pinSHA256").orEmpty()
-    val pin = pins.distinct().singleOrNull()
-    requirePinnedTls(tls, pin)
-    return pin
+    return requirePinnedTls(tls, pins)
 }
 
 internal fun String.decodeProxyUrlBase64(): String =

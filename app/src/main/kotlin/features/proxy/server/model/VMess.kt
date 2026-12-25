@@ -51,8 +51,15 @@ internal fun decodeLegacyVMess(payload: String): LegacyVMess {
             }
         }
     })
-    if (ProxyUrlInsecureKeys.any { fields[it]?.jsonPrimitive?.content?.isEnabledFlag() == true }) {
-        requirePinnedTls(legacy.security.equals("tls", ignoreCase = true), legacy.pcs)
+    val insecure = ProxyUrlInsecureKeys.any { fields[it]?.jsonPrimitive?.content?.isEnabledFlag() == true }
+    val alias = when (val value = fields["pinSHA256"]) {
+        null, JsonNull -> null
+        is JsonPrimitive if value.isString -> value.content
+        else -> throw InsecureTlsException()
+    }
+    if (insecure || !alias.isNullOrBlank()) {
+        val pins = listOfNotNull(legacy.pcs, alias)
+        legacy.pcs = requirePinnedTls(legacy.security.equals("tls", ignoreCase = true), pins)
     }
     return legacy
 }

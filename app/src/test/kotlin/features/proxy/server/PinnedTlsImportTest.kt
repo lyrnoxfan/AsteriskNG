@@ -11,9 +11,15 @@ import features.proxy.server.usecase.ProxyServerImportSource
 import features.proxy.server.usecase.importProxyServersFromText
 import io.ktor.http.Url
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -72,6 +78,34 @@ class PinnedTlsImportTest {
         assertPinned("vmess://${json.encodeBase64()}", "pcs")
         assertThrows(InsecureTlsException::class.java) {
             ProxyServer.parse("vmess://${json.replace(pin, "").encodeBase64()}")
+        }
+    }
+
+    @Test
+    fun legacyVmessAcceptsMatchingPinAliasesAndRejectsConflicts() {
+        fun link(insecure: Boolean, alias: JsonElement, pcs: String? = null): String {
+            val json = buildJsonObject {
+                put("add", "example.com")
+                put("port", 443)
+                put("id", id)
+                put("tls", "tls")
+                if (insecure) put("allowInsecure", true)
+                if (pcs != null) put("pcs", pcs)
+                put("pinSHA256", alias)
+            }
+            return "vmess://${json.toString().encodeBase64()}"
+        }
+        for (insecure in listOf(false, true)) {
+            assertPinned(link(insecure, JsonPrimitive(pin)), "pcs")
+            assertPinned(link(insecure, JsonPrimitive(pin), pin), "pcs")
+            for (other in listOf(JsonPrimitive("cd".repeat(32)), JsonPrimitive("bad"), JsonArray(emptyList()))) {
+                assertThrows(InsecureTlsException::class.java) {
+                    ProxyServer.parse(link(insecure, other, pin))
+                }
+            }
+        }
+        assertThrows(InsecureTlsException::class.java) {
+            ProxyServer.parse(link(true, JsonNull))
         }
     }
 
