@@ -14,6 +14,7 @@ import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -35,6 +36,16 @@ internal fun decodeLegacyVMess(payload: String): LegacyVMess {
         fields.forEach { [key, value] ->
             when (key) {
                 "v", "port", "aid" -> put(key, value.jsonPrimitive.content)
+                "alpn" -> when (value) {
+                    JsonNull -> Unit
+                    is JsonArray -> put(key, value.joinToString(",") { protocol ->
+                        require(protocol is JsonPrimitive && protocol.isString)
+                        val token = protocol.content.trim()
+                        require(token.isNotEmpty() && ',' !in token)
+                        token
+                    })
+                    else -> put(key, value)
+                }
                 "headers" -> if (value !is JsonNull) put(key, if (value is JsonPrimitive) value.content else value.toString())
                 else -> put(key, value)
             }

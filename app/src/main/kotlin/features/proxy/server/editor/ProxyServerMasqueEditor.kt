@@ -51,7 +51,7 @@ internal fun LazyListScope.masqueProxyServer(masqueEdit: Masque) {
         ProxyEditorTextField(stringResource(R.string.proxy_editor_certificate_fingerprint), masqueEdit.pinSHA256) {
             masqueEdit.pinSHA256 = it
         }
-        ProxyEditorTextField("VerifyPeerCertByName", masqueEdit.verifyPeerCertByName) {
+        ProxyEditorTextField(stringResource(R.string.proxy_editor_tls_verify_name), masqueEdit.verifyPeerCertByName) {
             masqueEdit.verifyPeerCertByName = it
         }
     }

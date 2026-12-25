@@ -66,8 +66,8 @@ internal fun LazyListScope.hysteria2ProxyServer(hy2Edit: Hysteria2) {
         ProxyEditorTextField("SNI", hy2Edit.sni) { hy2Edit.sni = it }
         ProxyEditorFingerprintField(hy2Edit.fp) { hy2Edit.fp = it }
         ProxyEditorTextField("ALPN", hy2Edit.alpn) { hy2Edit.alpn = it }
-        ProxyEditorTextField("EchConfigList", hy2Edit.ech) { hy2Edit.ech = it }
+        ProxyEditorTextField(stringResource(R.string.proxy_editor_tls_ech), hy2Edit.ech) { hy2Edit.ech = it }
         ProxyEditorTextField(stringResource(R.string.proxy_editor_certificate_fingerprint), hy2Edit.pinSHA256) { hy2Edit.pinSHA256 = it }
-        ProxyEditorTextField("VerifyPeerCertByName", hy2Edit.vcn) { hy2Edit.vcn = it }
+        ProxyEditorTextField(stringResource(R.string.proxy_editor_tls_verify_name), hy2Edit.vcn) { hy2Edit.vcn = it }
     }
 }

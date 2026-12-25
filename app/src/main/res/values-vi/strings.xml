@@ -162,6 +162,7 @@
     <string name="proxy_editor_header_type">Loại ngụy trang</string>
     <string name="proxy_editor_http_headers">Tiêu đề yêu cầu (JSON)</string>
     <string name="proxy_editor_http_method">Phương thức HTTP</string>
+    <string name="proxy_editor_http_path">Đường dẫn yêu cầu</string>
     <string name="proxy_editor_local_address_optional">Địa chỉ cục bộ (tùy chọn IPv4/IPv6, cách nhau bằng dấu phẩy)</string>
     <string name="proxy_editor_masque_host_optional">Host (tùy chọn)</string>
     <string name="proxy_editor_masque_path_optional">Đường dẫn (tùy chọn, mặc định /.well-known/masque/ip/{target}/{ipproto}/)</string>
@@ -199,8 +200,11 @@
     <string name="proxy_editor_strategy_group_source_group">Nhóm đăng ký</string>
     <string name="proxy_editor_strategy_group_title">Nhóm chiến lược</string>
     <string name="proxy_editor_strategy_group_type">Loại nhóm chiến lược</string>
-    <string name="proxy_editor_tls_fingerprint">Dấu vân tay TLS</string>
-    <string name="proxy_editor_tls_settings">Cấu hình mã hóa lớp truyền tải (tlsSettings)</string>
+    <string name="proxy_editor_tls_default">Mặc định</string>
+    <string name="proxy_editor_tls_ech">Danh sách cấu hình ECH</string>
+    <string name="proxy_editor_tls_fingerprint">Dấu vân tay máy khách TLS</string>
+    <string name="proxy_editor_tls_settings">Cài đặt TLS</string>
+    <string name="proxy_editor_tls_verify_name">Tên miền xác minh chứng chỉ</string>
     <string name="proxy_editor_transport">Phương thức truyền tải cấp thấp</string>
     <string name="proxy_editor_transport_grpc">Cấu hình truyền tải (grpcSettings)</string>
     <string name="proxy_editor_transport_httpupgrade">Cấu hình truyền tải (httpupgradeSettings)</string>

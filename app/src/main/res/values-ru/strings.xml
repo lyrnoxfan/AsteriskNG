@@ -163,6 +163,7 @@
     <string name="proxy_editor_header_type">Тип заголовка (Header type)</string>
     <string name="proxy_editor_http_headers">Заголовки (JSON)</string>
     <string name="proxy_editor_http_method">Метод HTTP</string>
+    <string name="proxy_editor_http_path">Путь запроса</string>
     <string name="proxy_editor_local_address_optional">Локальный адрес (опционально IPv4/IPv6, через запятую)</string>
     <string name="proxy_editor_masque_host_optional">Host (необязательно)</string>
     <string name="proxy_editor_masque_path_optional">Путь (необязательно, по умолчанию /.well-known/masque/ip/{target}/{ipproto}/)</string>
@@ -200,8 +201,11 @@
     <string name="proxy_editor_strategy_group_source_group">Группа подписки</string>
     <string name="proxy_editor_strategy_group_title">Группа стратегий</string>
     <string name="proxy_editor_strategy_group_type">Тип группы стратегий</string>
-    <string name="proxy_editor_tls_fingerprint">Отпечаток TLS (Fingerprint)</string>
+    <string name="proxy_editor_tls_default">По умолчанию</string>
+    <string name="proxy_editor_tls_ech">Список конфигураций ECH</string>
+    <string name="proxy_editor_tls_fingerprint">Отпечаток TLS-клиента</string>
     <string name="proxy_editor_tls_settings">Настройки TLS</string>
+    <string name="proxy_editor_tls_verify_name">Имя для проверки сертификата</string>
     <string name="proxy_editor_transport">Сетевой транспорт</string>
     <string name="proxy_editor_transport_grpc">Настройки gRPC</string>
     <string name="proxy_editor_transport_httpupgrade">Настройки HTTPUpgrade</string>

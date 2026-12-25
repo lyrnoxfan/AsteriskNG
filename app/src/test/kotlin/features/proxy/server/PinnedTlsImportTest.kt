@@ -11,6 +11,7 @@ import features.proxy.server.usecase.ProxyServerImportSource
 import features.proxy.server.usecase.importProxyServersFromText
 import io.ktor.http.Url
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
@@ -71,6 +72,39 @@ class PinnedTlsImportTest {
         assertPinned("vmess://${json.encodeBase64()}", "pcs")
         assertThrows(InsecureTlsException::class.java) {
             ProxyServer.parse("vmess://${json.replace(pin, "").encodeBase64()}")
+        }
+    }
+
+    @Test
+    fun legacyVmessKeepsAlpnOrderAndTlsSettingsAcrossSharing() {
+        for (alpn in listOf("""["h2", " http/1.1 "]""", "\"h2,http/1.1\"")) {
+            val json = """{"add":"example.com","port":443,"id":"$id","net":"ws","tls":"tls",
+                "sni":"edge.example.com","fp":"chrome","alpn":$alpn,"pcs":"$pin"}"""
+            val server = ProxyServer.parse("vmess://${json.encodeBase64()}")
+            val shared = ProxyServer.parse(requireNotNull(server.getUrlOrNull()))
+            for (node in listOf(server, shared)) {
+                val stream = requireNotNull(node.toXrayOutbound("test").streamSettings)
+                val tls = stream.getValue("tlsSettings").jsonObject
+                assertEquals(listOf("h2", "http/1.1"), tls.getValue("alpn").jsonArray.map { it.jsonPrimitive.content })
+                assertEquals("edge.example.com", tls.getValue("serverName").jsonPrimitive.content)
+                assertEquals("chrome", tls.getValue("fingerprint").jsonPrimitive.content)
+                assertEquals(pin, tls.getValue("pinnedPeerCertSha256").jsonPrimitive.content)
+            }
+        }
+    }
+
+    @Test
+    fun legacyVmessHandlesEmptyAlpnAndRejectsMalformedLists() {
+        fun parse(alpn: String): ProxyServer<*> {
+            val json = """{"add":"example.com","port":443,"id":"$id","tls":"tls","alpn":$alpn}"""
+            return ProxyServer.parse("vmess://${json.encodeBase64()}")
+        }
+        for (empty in listOf("[]", "null")) {
+            val stream = requireNotNull(parse(empty).toXrayOutbound("test").streamSettings)
+            assertFalse("alpn" in stream.getValue("tlsSettings").jsonObject)
+        }
+        for (invalid in listOf("[1]", "[null]", "[{}]", """[" "]""", """["h2,http/1.1"]""")) {
+            assertThrows(IllegalArgumentException::class.java) { parse(invalid) }
         }
     }
 

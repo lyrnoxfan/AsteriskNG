@@ -214,6 +214,7 @@ internal fun ProxyEditorFingerprintField(
         title = stringResource(R.string.proxy_editor_tls_fingerprint),
         options = FingerprintOptions,
         value = value.orEmpty().lowercase(),
+        defaultLabel = stringResource(R.string.proxy_editor_tls_default),
         onValueChange = onValueChange,
     )
 }

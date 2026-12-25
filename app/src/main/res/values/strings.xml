@@ -162,6 +162,7 @@
     <string name="proxy_editor_header_type">Header type</string>
     <string name="proxy_editor_http_headers">Headers (JSON)</string>
     <string name="proxy_editor_http_method">HTTP method</string>
+    <string name="proxy_editor_http_path">Request path</string>
     <string name="proxy_editor_local_address_optional">Local address (optional IPv4/IPv6, comma-separated)</string>
     <string name="proxy_editor_masque_host_optional">Host (optional)</string>
     <string name="proxy_editor_masque_path_optional">Path (optional, default /.well-known/masque/ip/{target}/{ipproto}/)</string>
@@ -199,8 +200,11 @@
     <string name="proxy_editor_strategy_group_source_group">Subscription group</string>
     <string name="proxy_editor_strategy_group_title">Strategy group</string>
     <string name="proxy_editor_strategy_group_type">Strategy group type</string>
-    <string name="proxy_editor_tls_fingerprint">TLS fingerprint</string>
+    <string name="proxy_editor_tls_default">Default</string>
+    <string name="proxy_editor_tls_ech">ECH configuration list</string>
+    <string name="proxy_editor_tls_fingerprint">TLS client fingerprint</string>
     <string name="proxy_editor_tls_settings">TLS settings</string>
+    <string name="proxy_editor_tls_verify_name">Certificate verification name</string>
     <string name="proxy_editor_transport">Transport</string>
     <string name="proxy_editor_transport_grpc">gRPC settings</string>
     <string name="proxy_editor_transport_httpupgrade">HTTPUpgrade settings</string>

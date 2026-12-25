@@ -70,8 +70,8 @@ internal fun LazyListScope.v2rayServerTransport(
                     exit = shrinkVertically() + fadeOut(),
                 ) {
                     Column {
-                        ProxyEditorTextField("http host", params.host.orEmpty()) { params.host = it }
-                        ProxyEditorTextField("http path", params.path.orEmpty()) { params.path = it }
+                        ProxyEditorTextField("Host", params.host.orEmpty()) { params.host = it }
+                        ProxyEditorTextField(stringResource(R.string.proxy_editor_http_path), params.path.orEmpty()) { params.path = it }
                         ProxyEditorTextField(stringResource(R.string.proxy_editor_http_method), params.httpMethod.orEmpty()) {
                             params.httpMethod = it
                         }
@@ -98,8 +98,8 @@ internal fun LazyListScope.v2rayServerTransport(
         ) {
             Column {
                 SmallTitle(text = stringResource(R.string.proxy_editor_transport_ws))
-                ProxyEditorTextField("ws host", params.host ?: "") { params.host = it }
-                ProxyEditorTextField("ws path", params.path ?: "") { params.path = it }
+                ProxyEditorTextField("Host", params.host.orEmpty()) { params.host = it }
+                ProxyEditorTextField(stringResource(R.string.proxy_editor_http_path), params.path.orEmpty()) { params.path = it }
                 ProxyEditorHeadersField(params.headers) { params.headers = it }
             }
         }
@@ -110,8 +110,8 @@ internal fun LazyListScope.v2rayServerTransport(
         ) {
             Column {
                 SmallTitle(text = stringResource(R.string.proxy_editor_transport_httpupgrade))
-                ProxyEditorTextField("httpupgrade host", params.host ?: "") { params.host = it }
-                ProxyEditorTextField("httpupgrade path", params.path ?: "") { params.path = it }
+                ProxyEditorTextField("Host", params.host.orEmpty()) { params.host = it }
+                ProxyEditorTextField(stringResource(R.string.proxy_editor_http_path), params.path.orEmpty()) { params.path = it }
                 ProxyEditorHeadersField(params.headers) { params.headers = it }
             }
         }
@@ -127,8 +127,8 @@ internal fun LazyListScope.v2rayServerTransport(
                     options = XhttpModes,
                     value = params.mode ?: "auto",
                 ) { params.mode = it }
-                ProxyEditorTextField("xhttp host", params.host ?: "") { params.host = it }
-                ProxyEditorTextField("xhttp path", params.path ?: "") { params.path = it }
+                ProxyEditorTextField("Host", params.host.orEmpty()) { params.host = it }
+                ProxyEditorTextField(stringResource(R.string.proxy_editor_http_path), params.path.orEmpty()) { params.path = it }
                 ProxyEditorTextField(stringResource(R.string.proxy_editor_xhttp_extra), params.extra ?: "", multiLine = true) { params.extra = it }
             }
         }
@@ -203,9 +203,9 @@ internal fun LazyListScope.proxySecurity(params: V2RayParameters, allowReality: 
                 ProxyEditorTextField("SNI", params.sni ?: "") { params.sni = it }
                 ProxyEditorFingerprintField(params.fp) { params.fp = it }
                 ProxyEditorTextField("ALPN", params.alpn.orEmpty()) { params.alpn = it }
-                ProxyEditorTextField("EchConfigList", params.ech ?: "") { params.ech = it }
+                ProxyEditorTextField(stringResource(R.string.proxy_editor_tls_ech), params.ech.orEmpty()) { params.ech = it }
                 ProxyEditorTextField(stringResource(R.string.proxy_editor_certificate_fingerprint), params.pcs ?: "") { params.pcs = it }
-                ProxyEditorTextField("VerifyPeerCertByName", params.vcn ?: "") { params.vcn = it }
+                ProxyEditorTextField(stringResource(R.string.proxy_editor_tls_verify_name), params.vcn.orEmpty()) { params.vcn = it }
             }
         }
         AnimatedVisibility(
